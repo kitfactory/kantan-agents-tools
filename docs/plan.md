@@ -2,8 +2,8 @@
 
 ## 前提/環境変数
 - `OPENAI_API_KEY`: 実LLMテスト用（必須）
-- `OPENAI_DEFAULT_MODEL`: `gpt-5-mini`（必須）
 - `TAVILY_API_KEY`: Tavily検索を使う場合（任意）
+- モデルは Agent の `model` 引数で指定する（例: `gpt-5-mini`）
 
 ## ドキュメント
 - [x] docs/concept.md をテンプレートに合わせてドラフト作成

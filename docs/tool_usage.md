@@ -6,18 +6,17 @@ tool 固有のポリシー/制限は `context["tool_rules"]["params"][ツール�
 
 ## 2. 前提/環境変数
 - `OPENAI_API_KEY`: 必須（実LLM実行）
-- `OPENAI_DEFAULT_MODEL`: 推奨 `gpt-5-mini`
 - `TAVILY_API_KEY`: Tavily 検索を使う場合のみ
+- モデルは Agent の `model` 引数で指定する（例: `gpt-5-mini`）
 
 ## 3. インストール
 
 ```bash
-uv sync
-```
+# 基本ツールを追加 / Add core tools.
+uv add kantan-agents kantan-agents-tools
 
-ブラウザ系を使う場合は Playwright をインストールします。
-
-```bash
+# ブラウザ系ツールを使う場合 / When using browser tools.
+uv add playwright
 python -m playwright install chromium
 ```
 
@@ -42,14 +41,12 @@ kantan-agents は entry-point から tool provider を自動収集します。`k
 `tools=` を指定せずに利用できます。明示的に tools を渡したい場合は `KantanToolProvider().list_tools()` を指定します。
 
 ```python
-import os
 from kantan_agents import Agent, ToolRulesMode, get_context_with_tool_rules
-
-os.environ.setdefault("OPENAI_DEFAULT_MODEL", "gpt-5-mini")
 
 agent = Agent(
     name="tools-agent",
     instructions="Use kantan_web_search to find references.",
+    model="gpt-5-mini",  # モデルを明示 / Explicit model.
 )
 
 context = get_context_with_tool_rules(ToolRulesMode.RECOMMENDED)
