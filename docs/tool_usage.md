@@ -173,3 +173,23 @@ print(toolset.fs_list("."))
 ## 8. 返却形式（概要）
 - 成功: ツールごとの構造化JSON
 - 失敗: `{ ok: false, error: { id, type, message }, truncated?: bool }`
+
+## 9. 入力正規化（LLM function calling 対策）
+kantan-agents から tool が呼ばれる際、入力は以下のルールで正規化されます。
+
+- 予約キー `policy` / `limits` / `tracer` / `request_id` は tool 入力から除外
+- 代表的な別名キーを正規の引数名へ変換（例: `file_path` → `path`, `command` → `cmd`, `pageId` → `page_id`）
+- `timeout` / `timeout_sec` などは秒指定として扱い、`timeout_ms` に換算
+- `actions` / `selectors` / `extract` / `domains_*` は単一値を配列へ昇格
+- `kantan_browser_act` の action 内は `action/type`・`css/selector`・`value/text`・`timeout` などを正規化
+- 値の表記ゆれを補正（例: `fs_write.mode` の `w` → `overwrite`, `web_fetch.method` の `get` → `GET`）
+- 未知キーは無視（必須キーが欠落している場合は `INVALID_ARGUMENT`）
+
+代表的な別名（抜粋）:
+
+- `kantan_web_search.query`: `q`, `search_term`, `keyword`
+- `kantan_web_fetch.url`: `uri`, `link`, `href`
+- `kantan_browser_act.actions`: `action`, `steps`, `ops`
+- `kantan_fs_read.range`: `line_range`, `lineRange`
+- `kantan_fs_write.text`: `content`, `body`
+- `kantan_shell_run.cmd`: `command`, `argv`, `command_line`

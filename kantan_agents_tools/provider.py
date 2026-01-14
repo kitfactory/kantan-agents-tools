@@ -14,6 +14,7 @@ from .fs import fs_apply_patch, fs_list, fs_read, fs_search, fs_write
 from .web import web_extract, web_fetch, web_search
 from .browser import browser_act, browser_extract, browser_open
 from .exec import shell_run
+from .normalize import normalize_tool_payload
 
 
 class KantanToolProvider:
@@ -148,6 +149,9 @@ def _make_tool(
 
     async def _on_invoke_tool(ctx, input_text: str) -> Any:
         payload, error = _parse_input(input_text)
+        if error is not None:
+            return error
+        payload, error = normalize_tool_payload(name, payload)
         if error is not None:
             return error
         tool_context = context_from_mapping(
